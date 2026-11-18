@@ -1,0 +1,7 @@
+# Raw HistWords download (6.5 GB) and derived arrays; rebuild with prepare_data.py
+data/
+
+# Prediction arrays are 15-45 MB each; regenerate with the baseline scripts
+output/*.npz
+
+__pycache__/

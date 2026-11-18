@@ -1,0 +1,155 @@
+Device: mps
+[trial  0] epoch 10  train MSE 0.002393  dev cos 0.5742
+[trial  0] epoch 20  train MSE 0.002342  dev cos 0.5895
+[trial  0] epoch 30  train MSE 0.002319  dev cos 0.5975
+[trial  0] epoch 40  train MSE 0.002306  dev cos 0.6010
+[trial  0] epoch 50  train MSE 0.002294  dev cos 0.6048
+[trial  0] {'enc0': 512, 'enc1': 64, 'dec0': 64, 'dec1': 64, 'dropout': 0.1, 'batch_size': 32} -> best dev cos 0.6048 at epoch 50 (100.8s)
+[trial  1] epoch 10  train MSE 0.003130  dev cos 0.2957
+[trial  1] epoch 20  train MSE 0.003016  dev cos 0.3510
+[trial  1] epoch 30  train MSE 0.002931  dev cos 0.4004
+[trial  1] epoch 40  train MSE 0.002900  dev cos 0.4165
+[trial  1] epoch 50  train MSE 0.002868  dev cos 0.4339
+[trial  1] {'enc0': 32, 'enc1': 32, 'dec0': 32, 'dec1': 512, 'dropout': 0.25, 'batch_size': 1024} -> best dev cos 0.4339 at epoch 50 (52.0s)
+[trial  2] epoch 10  train MSE 0.002746  dev cos 0.4768
+[trial  2] epoch 20  train MSE 0.002621  dev cos 0.5259
+[trial  2] epoch 30  train MSE 0.002543  dev cos 0.5524
+[trial  2] epoch 40  train MSE 0.002517  dev cos 0.5590
+[trial  2] epoch 50  train MSE 0.002504  dev cos 0.5628
+[trial  2] {'enc0': 128, 'enc1': 64, 'dec0': 64, 'dec1': 256, 'dropout': 0.25, 'batch_size': 256} -> best dev cos 0.5628 at epoch 50 (40.0s)
+[trial  3] epoch 10  train MSE 0.002917  dev cos 0.4241
+[trial  3] epoch 20  train MSE 0.002864  dev cos 0.4496
+[trial  3] epoch 30  train MSE 0.002840  dev cos 0.4622
+[trial  3] epoch 40  train MSE 0.002819  dev cos 0.4704
+[trial  3] epoch 50  train MSE 0.002806  dev cos 0.4747
+[trial  3] {'enc0': 128, 'enc1': 64, 'dec0': 32, 'dec1': 512, 'dropout': 0.5, 'batch_size': 32} -> best dev cos 0.4747 at epoch 50 (112.6s)
+[trial  4] epoch 10  train MSE 0.003465  dev cos 0.1568
+[trial  4] epoch 20  train MSE 0.003229  dev cos 0.3141
+[trial  4] epoch 30  train MSE 0.003122  dev cos 0.3539
+[trial  4] epoch 40  train MSE 0.003076  dev cos 0.3676
+[trial  4] epoch 50  train MSE 0.003055  dev cos 0.3757
+[trial  4] {'enc0': 64, 'enc1': 64, 'dec0': 64, 'dec1': 32, 'dropout': 0.5, 'batch_size': 512} -> best dev cos 0.3757 at epoch 50 (15.3s)
+[trial  5] epoch 10  train MSE 0.002626  dev cos 0.5021
+[trial  5] epoch 20  train MSE 0.002525  dev cos 0.5363
+[trial  5] epoch 30  train MSE 0.002416  dev cos 0.5685
+[trial  5] epoch 40  train MSE 0.002350  dev cos 0.5827
+[trial  5] epoch 50  train MSE 0.002318  dev cos 0.5901
+[trial  5] {'enc0': 512, 'enc1': 32, 'dec0': 32, 'dec1': 512, 'dropout': 0.1, 'batch_size': 256} -> best dev cos 0.5901 at epoch 50 (108.3s)
+[trial  6] epoch 10  train MSE 0.002797  dev cos 0.4713
+[trial  6] epoch 20  train MSE 0.002765  dev cos 0.4833
+[trial  6] epoch 30  train MSE 0.002751  dev cos 0.4878
+[trial  6] epoch 40  train MSE 0.002742  dev cos 0.4902
+[trial  6] epoch 50  train MSE 0.002735  dev cos 0.4913
+[trial  6] {'enc0': 32, 'enc1': 32, 'dec0': 32, 'dec1': 128, 'dropout': 0.25, 'batch_size': 32} -> best dev cos 0.4913 at epoch 50 (94.9s)
+[trial  7] epoch 10  train MSE 0.002975  dev cos 0.3809
+[trial  7] epoch 20  train MSE 0.002839  dev cos 0.4518
+[trial  7] epoch 30  train MSE 0.002777  dev cos 0.4767
+[trial  7] epoch 40  train MSE 0.002749  dev cos 0.4854
+[trial  7] epoch 50  train MSE 0.002728  dev cos 0.4944
+[trial  7] {'enc0': 32, 'enc1': 32, 'dec0': 32, 'dec1': 256, 'dropout': 0.25, 'batch_size': 256} -> best dev cos 0.4944 at epoch 50 (24.4s)
+[trial  8] epoch 10  train MSE 0.003372  dev cos 0.1474
+[trial  8] epoch 20  train MSE 0.003154  dev cos 0.3092
+[trial  8] epoch 30  train MSE 0.003025  dev cos 0.3740
+[trial  8] epoch 40  train MSE 0.002932  dev cos 0.4145
+[trial  8] epoch 50  train MSE 0.002869  dev cos 0.4383
+[trial  8] {'enc0': 64, 'enc1': 64, 'dec0': 64, 'dec1': 64, 'dropout': 0.25, 'batch_size': 1024} -> best dev cos 0.4383 at epoch 50 (15.6s)
+[trial  9] epoch 10  train MSE 0.002984  dev cos 0.4009
+[trial  9] epoch 20  train MSE 0.002948  dev cos 0.4220
+[trial  9] epoch 30  train MSE 0.002911  dev cos 0.4409
+[trial  9] epoch 40  train MSE 0.002894  dev cos 0.4477
+[trial  9] epoch 50  train MSE 0.002884  dev cos 0.4518
+[trial  9] {'enc0': 512, 'enc1': 64, 'dec0': 32, 'dec1': 256, 'dropout': 0.5, 'batch_size': 256} -> best dev cos 0.4518 at epoch 50 (82.5s)
+[trial 10] epoch 10  train MSE 0.002931  dev cos 0.4319
+[trial 10] epoch 20  train MSE 0.002911  dev cos 0.4461
+[trial 10] epoch 30  train MSE 0.002900  dev cos 0.4513
+[trial 10] epoch 40  train MSE 0.002893  dev cos 0.4550
+[trial 10] epoch 50  train MSE 0.002887  dev cos 0.4579
+[trial 10] {'enc0': 512, 'enc1': 64, 'dec0': 64, 'dec1': 64, 'dropout': 0.5, 'batch_size': 32} -> best dev cos 0.4579 at epoch 50 (124.6s)
+[trial 11] epoch 10  train MSE 0.002632  dev cos 0.5285
+[trial 11] epoch 20  train MSE 0.002576  dev cos 0.5468
+[trial 11] epoch 30  train MSE 0.002562  dev cos 0.5512
+[trial 11] epoch 40  train MSE 0.002554  dev cos 0.5535
+[trial 11] epoch 50  train MSE 0.002546  dev cos 0.5565
+[trial 11] {'enc0': 128, 'enc1': 64, 'dec0': 64, 'dec1': 128, 'dropout': 0.25, 'batch_size': 64} -> best dev cos 0.5565 at epoch 50 (40.9s)
+[trial 12] epoch 10  train MSE 0.003047  dev cos 0.3284
+[trial 12] epoch 20  train MSE 0.002841  dev cos 0.4146
+[trial 12] epoch 30  train MSE 0.002845  dev cos 0.4744
+[trial 12] epoch 40  train MSE 0.002606  dev cos 0.5011
+[trial 12] epoch 50  train MSE 0.002554  dev cos 0.5178
+[trial 12] {'enc0': 128, 'enc1': 32, 'dec0': 64, 'dec1': 512, 'dropout': 0.1, 'batch_size': 1024} -> best dev cos 0.5178 at epoch 50 (57.5s)
+[trial 13] epoch 10  train MSE 0.002468  dev cos 0.5543
+[trial 13] epoch 20  train MSE 0.002377  dev cos 0.5772
+[trial 13] epoch 30  train MSE 0.002353  dev cos 0.5836
+[trial 13] epoch 40  train MSE 0.002344  dev cos 0.5855
+[trial 13] epoch 50  train MSE 0.002336  dev cos 0.5874
+[trial 13] {'enc0': 128, 'enc1': 32, 'dec0': 64, 'dec1': 128, 'dropout': 0.1, 'batch_size': 64} -> best dev cos 0.5874 at epoch 50 (41.1s)
+[trial 14] epoch 10  train MSE 0.002981  dev cos 0.4141
+[trial 14] epoch 20  train MSE 0.002938  dev cos 0.4280
+[trial 14] epoch 30  train MSE 0.002916  dev cos 0.4428
+[trial 14] epoch 40  train MSE 0.002908  dev cos 0.4477
+[trial 14] epoch 50  train MSE 0.002902  dev cos 0.4512
+[trial 14] {'enc0': 256, 'enc1': 64, 'dec0': 64, 'dec1': 64, 'dropout': 0.5, 'batch_size': 128} -> best dev cos 0.4512 at epoch 50 (41.9s)
+[trial 15] epoch 10  train MSE 0.003131  dev cos 0.3354
+[trial 15] epoch 20  train MSE 0.003046  dev cos 0.3710
+[trial 15] epoch 30  train MSE 0.003029  dev cos 0.3728
+[trial 15] epoch 40  train MSE 0.003008  dev cos 0.3847
+[trial 15] epoch 50  train MSE 0.002994  dev cos 0.3921
+[trial 15] {'enc0': 64, 'enc1': 64, 'dec0': 32, 'dec1': 64, 'dropout': 0.5, 'batch_size': 256} -> best dev cos 0.3921 at epoch 50 (16.5s)
+[trial 16] epoch 10  train MSE 0.003068  dev cos 0.3329
+[trial 16] epoch 20  train MSE 0.002926  dev cos 0.3996
+[trial 16] epoch 30  train MSE 0.002855  dev cos 0.4438
+[trial 16] epoch 40  train MSE 0.002810  dev cos 0.4669
+[trial 16] epoch 50  train MSE 0.002763  dev cos 0.4865
+[trial 16] {'enc0': 32, 'enc1': 32, 'dec0': 32, 'dec1': 512, 'dropout': 0.25, 'batch_size': 512} -> best dev cos 0.4865 at epoch 50 (53.3s)
+[trial 17] epoch 10  train MSE 0.002399  dev cos 0.5654
+[trial 17] epoch 20  train MSE 0.002297  dev cos 0.5879
+[trial 17] epoch 30  train MSE 0.002269  dev cos 0.5934
+[trial 17] epoch 40  train MSE 0.002253  dev cos 0.5960
+[trial 17] epoch 50  train MSE 0.002243  dev cos 0.5976
+[trial 17] {'enc0': 64, 'enc1': 32, 'dec0': 64, 'dec1': 512, 'dropout': 0.1, 'batch_size': 32} -> best dev cos 0.5976 at epoch 50 (90.0s)
+[trial 18] epoch 10  train MSE 0.003119  dev cos 0.3559
+[trial 18] epoch 20  train MSE 0.003050  dev cos 0.3824
+[trial 18] epoch 30  train MSE 0.003024  dev cos 0.3953
+[trial 18] epoch 40  train MSE 0.003012  dev cos 0.4015
+[trial 18] epoch 50  train MSE 0.003006  dev cos 0.4043
+[trial 18] {'enc0': 256, 'enc1': 32, 'dec0': 64, 'dec1': 32, 'dropout': 0.5, 'batch_size': 128} -> best dev cos 0.4043 at epoch 50 (36.7s)
+[trial 19] epoch 10  train MSE 0.002927  dev cos 0.4384
+[trial 19] epoch 20  train MSE 0.002908  dev cos 0.4495
+[trial 19] epoch 30  train MSE 0.002899  dev cos 0.4528
+[trial 19] epoch 40  train MSE 0.002890  dev cos 0.4561
+[trial 19] epoch 50  train MSE 0.002882  dev cos 0.4590
+[trial 19] {'enc0': 512, 'enc1': 64, 'dec0': 64, 'dec1': 64, 'dropout': 0.5, 'batch_size': 32} -> best dev cos 0.4590 at epoch 50 (107.0s)
+[trial 20] epoch 10  train MSE 0.003035  dev cos 0.3818
+[trial 20] epoch 20  train MSE 0.003016  dev cos 0.3966
+[trial 20] epoch 30  train MSE 0.003006  dev cos 0.4049
+[trial 20] epoch 40  train MSE 0.002997  dev cos 0.4114
+[trial 20] epoch 50  train MSE 0.002992  dev cos 0.4132
+[trial 20] {'enc0': 128, 'enc1': 32, 'dec0': 64, 'dec1': 32, 'dropout': 0.5, 'batch_size': 32} -> best dev cos 0.4132 at epoch 50 (66.4s)
+[trial 21] epoch 10  train MSE 0.003198  dev cos 0.3365
+[trial 21] epoch 20  train MSE 0.003051  dev cos 0.3935
+[trial 21] epoch 30  train MSE 0.002991  dev cos 0.4168
+[trial 21] epoch 40  train MSE 0.002967  dev cos 0.4214
+[trial 21] epoch 50  train MSE 0.002953  dev cos 0.4265
+[trial 21] {'enc0': 256, 'enc1': 64, 'dec0': 64, 'dec1': 64, 'dropout': 0.5, 'batch_size': 512} -> best dev cos 0.4265 at epoch 50 (26.9s)
+[trial 22] epoch 10  train MSE 0.002474  dev cos 0.5464
+[trial 22] epoch 20  train MSE 0.002318  dev cos 0.5847
+[trial 22] epoch 30  train MSE 0.002254  dev cos 0.5973
+[trial 22] epoch 40  train MSE 0.002226  dev cos 0.6031
+[trial 22] epoch 50  train MSE 0.002210  dev cos 0.6059
+[trial 22] {'enc0': 512, 'enc1': 32, 'dec0': 64, 'dec1': 512, 'dropout': 0.1, 'batch_size': 128} -> best dev cos 0.6059 at epoch 50 (97.5s)
+[trial 23] epoch 10  train MSE 0.003109  dev cos 0.3336
+[trial 23] epoch 20  train MSE 0.003031  dev cos 0.3703
+[trial 23] epoch 30  train MSE 0.003009  dev cos 0.3832
+[trial 23] epoch 40  train MSE 0.002995  dev cos 0.3853
+[trial 23] epoch 50  train MSE 0.002985  dev cos 0.3913
+[trial 23] {'enc0': 256, 'enc1': 32, 'dec0': 64, 'dec1': 256, 'dropout': 0.5, 'batch_size': 1024} -> best dev cos 0.3913 at epoch 50 (37.0s)
+[trial 24] epoch 10  train MSE 0.002611  dev cos 0.5072
+[trial 24] epoch 20  train MSE 0.002426  dev cos 0.5636
+[trial 24] epoch 30  train MSE 0.002358  dev cos 0.5786
+[trial 24] epoch 40  train MSE 0.002330  dev cos 0.5845
+[trial 24] epoch 50  train MSE 0.002314  dev cos 0.5878
+[trial 24] {'enc0': 128, 'enc1': 32, 'dec0': 32, 'dec1': 512, 'dropout': 0.1, 'batch_size': 128} -> best dev cos 0.5878 at epoch 50 (52.4s)
+Selected trial 22 (epoch 50, dev cos 0.6059)
+Wrote 12,599 predictions to output/strong_dev.npz
+Wrote 37,797 predictions to output/strong_test.npz
+Wrote model and search log to output

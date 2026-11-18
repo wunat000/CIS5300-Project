@@ -1,0 +1,173 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage[numbers,sort]{natbib}
+\pgfplotsset{compat=1.17}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.6em}Forecasting Word Embeddings Through Time\\[2pt]\large CIS 5300 Term Project, Milestone 2: Evaluation and Baselines}
+\author{[Team member names]}
+\date{\vspace{-2em}}
+
+\begin{document}
+\maketitle
+
+\section{Task}
+
+Each word $w$ has a 300-dimensional HistWords SGNS embedding $\mathbf{v}_{w,t}$ for every decade
+$t \in \{1800, \dots, 1990\}$~\citep{hamilton2016}. The released vectors are comparable across decades:
+a word's consecutive-decade cosine similarity averages 0.59 over our words, whereas independently trained
+embeddings would be near 0.
+Given a word's actual embeddings for all decades before $t$, a system outputs a forecast
+$\hat{\mathbf{v}}_{w,t}$ of its embedding in decade $t$. We use the 12,599 words from Milestone~1
+(alphabetic, with a non-zero vector in every decade). All vectors have unit length. The split is
+chronological. \textbf{Train}: targets 1810--1950, with 15 per word, e.g.\ 1800 predicts 1810 and
+1800--1810 predicts 1820. \textbf{Dev}: predict 1960 from 1800--1950 (12,599 rows), used only to
+choose hyperparameters. \textbf{Test}: predict 1970, 1980 and 1990, each from all actual embeddings
+before it (37,797 rows), with the model frozen.
+
+\section{Evaluation}
+
+Our \textbf{headline metric is mean cosine similarity} between predicted and actual embeddings
+(higher is better):
+\begin{equation}
+\mathrm{cos} = \frac{1}{N}\sum_{(w,t)} \frac{\hat{\mathbf{v}}_{w,t}\cdot\mathbf{v}_{w,t}}{\lVert\hat{\mathbf{v}}_{w,t}\rVert\,\lVert\mathbf{v}_{w,t}\rVert}.
+\end{equation}
+Cosine is the standard measure for comparing embeddings across time~\citep{hamilton2016}. It is also
+the selection and evaluation criterion of \citet{tsakalidis2020}, who forecast word embeddings with
+LSTMs. We also report mean squared error,
+$\mathrm{MSE} = \frac{1}{Nd}\sum \lVert\hat{\mathbf{v}}_{w,t}-\mathbf{v}_{w,t}\rVert_2^2$ with $d=300$.
+For unit-length forecasts $\mathrm{MSE} = 2(1-\mathrm{cos})/d$, but a model can lower MSE without
+improving direction by predicting shorter vectors. Finally, each forecast implies a semantic change
+$\widehat{\Delta}_{w,t} = 1-\cos(\hat{\mathbf{v}}_{w,t},\mathbf{v}_{w,t-1})$, while the actual change is
+$\Delta_{w,t} = 1-\cos(\mathbf{v}_{w,t},\mathbf{v}_{w,t-1})$~\citep{hamilton2016}. We report the
+Spearman correlation between $\widehat{\Delta}$ and $\Delta$, the metric of the graded task in
+SemEval-2020 Task~1~\citep{schlechtweg2020}. It measures whether a system ranks correctly which words
+change most. \texttt{score.py} computes all three, overall and per target decade.
+
+\section{Baselines}
+
+\textbf{Simple baseline: copy the previous decade.}
+$\hat{\mathbf{v}}_{w,t} = \mathbf{v}_{w,t-1}$, i.e.\ predict no semantic change. It needs no training.
+Its cosine is exactly $1-\Delta_{w,t}$, the Milestone~1 change score. It predicts zero change for every
+word, so its Spearman correlation is undefined.
+
+\textbf{Strong baseline: exponential smoothing.}
+One decade's embedding is a noisy estimate of a word's meaning, because it is trained on a finite text
+sample. \citet{dubossarsky2017} show that much of the measured decade-to-decade movement is such noise.
+We therefore forecast with simple exponential smoothing~\citep{brown1956,hyndman2021}, applied to the
+embedding vector:
+\begin{equation}
+\mathbf{s}_{w,1800} = \mathbf{v}_{w,1800},\qquad
+\mathbf{s}_{w,t} = \alpha\,\mathbf{v}_{w,t} + (1-\alpha)\,\mathbf{s}_{w,t-1},\qquad
+\hat{\mathbf{v}}_{w,t} = \mathbf{s}_{w,t-1}/\lVert\mathbf{s}_{w,t-1}\rVert .
+\end{equation}
+The embedding from $k$ decades ago gets weight $\alpha(1-\alpha)^{k-1}$, and $\alpha=1$ recovers the
+simple baseline exactly. Forecasts are rescaled to unit length to match the data. The single parameter
+$\alpha$ is chosen from $\{0.05, 0.10, \dots, 1\}$ by dev cosine, giving $\alpha = 0.30$
+(Figure~\ref{fig:alpha}). In a comparison on dev and the training decades 1900--1950 (not test), we
+also fit eight free lag weights by least squares. They matched smoothing on dev (cosine 0.687 for both)
+and came out roughly geometric (1, 0.52, 0.34, 0.23, \dots), so the one-parameter model gives up nothing.
+
+\textbf{Comparison: LSTM encoder-decoder.} We also adapted the future-prediction model of
+\citet{tsakalidis2020}. It uses a two-layer LSTM encoder, a two-layer LSTM decoder and a dense output
+layer, trained with MSE and Adam (lr $10^{-3}$). Here it forecasts one decade ahead. We ran 25
+random-search trials over the paper's hyperparameter grid, selected by dev cosine.
+
+\section{Results}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{Dev (1960)} & \multicolumn{3}{c}{Test (1970--1990)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+System & cos $\uparrow$ & MSE ($\times10^{-3}$) $\downarrow$ & Spearman $\uparrow$ & cos $\uparrow$ & MSE ($\times10^{-3}$) $\downarrow$ & Spearman $\uparrow$ \\
+\midrule
+Copy previous (simple)          & 0.6195 & 2.537 & undef. & 0.5929 & 2.714 & undef. \\
+Exponential smoothing (strong)  & \textbf{0.6874} & \textbf{2.084} & \textbf{0.935} & \textbf{0.6532} & 2.312 & \textbf{0.930} \\
+LSTM encoder-decoder            & 0.6059 & 2.113 & 0.710 & 0.5688 & \textbf{2.245}$^*$ & 0.712 \\
+\bottomrule
+\end{tabular}
+\caption{Results. Spearman is undefined for the simple baseline because it predicts zero change for
+every word. $^*$The LSTM's lower MSE comes from shrinkage: its forecasts have median length 0.51. Rescaled
+to unit length, its test MSE is $2.875\times10^{-3}$, worse than both baselines.}
+\label{tab:results}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xlabel={$\alpha$ (weight on latest decade)}, ylabel={mean cosine},
+  xmin=0, xmax=1.02, ymin=0.57, ymax=0.72,
+  legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=2},
+  tick label style={font=\scriptsize}, label style={font=\small}, grid=major, grid style={gray!25}]
+\addplot[blue, thick, mark=*, mark size=1pt] coordinates {(0.05,0.6242) (0.1,0.6637) (0.15,0.6857) (0.2,0.6978) (0.25,0.7044) (0.3,0.7077) (0.35,0.7088) (0.4,0.7085) (0.45,0.7070) (0.5,0.7046) (0.55,0.7014) (0.6,0.6977) (0.65,0.6933) (0.7,0.6885) (0.75,0.6832) (0.8,0.6774) (0.85,0.6711) (0.9,0.6644) (0.95,0.6572) (1.0,0.6495)};
+\addlegendentry{train decades 1810--1950}
+\addplot[red, thick, mark=square*, mark size=1pt] coordinates {(0.05,0.5797) (0.1,0.6430) (0.15,0.6690) (0.2,0.6803) (0.25,0.6855) (0.3,0.6874) (0.35,0.6873) (0.4,0.6858) (0.45,0.6832) (0.5,0.6798) (0.55,0.6759) (0.6,0.6713) (0.65,0.6663) (0.7,0.6609) (0.75,0.6550) (0.8,0.6488) (0.85,0.6421) (0.9,0.6350) (0.95,0.6275) (1.0,0.6195)};
+\addlegendentry{dev (1960)}
+\draw[dashed, gray] (axis cs:0.3,0.57) -- (axis cs:0.3,0.72);
+\node[font=\scriptsize, anchor=west] at (axis cs:0.31,0.585) {selected $\alpha=0.3$};
+\node[font=\scriptsize, anchor=east] at (axis cs:1.0,0.611) {copy};
+\end{axis}
+\end{tikzpicture}
+\caption{Exponential smoothing: mean cosine as a function of $\alpha$. The right end ($\alpha=1$) is the
+copy-previous baseline. Train and dev peak at similar $\alpha$ (0.35 and 0.30), so the choice is stable.}
+\label{fig:alpha}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, ybar, bar width=7pt, ylabel={mean cosine},
+  symbolic x coords={1960 (dev),1970,1980,1990}, xtick=data, ymin=0.5, ymax=0.72,
+  legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=3},
+  tick label style={font=\scriptsize}, label style={font=\small}, grid=major, ymajorgrids, xmajorgrids=false, grid style={gray!25}]
+\addplot[fill=gray!50] coordinates {(1960 (dev),0.6195) (1970,0.6068) (1980,0.5903) (1990,0.5817)};
+\addplot[fill=blue!60] coordinates {(1960 (dev),0.6874) (1970,0.6679) (1980,0.6490) (1990,0.6425)};
+\addplot[fill=orange!70] coordinates {(1960 (dev),0.6059) (1970,0.5861) (1980,0.5663) (1990,0.5540)};
+\legend{copy (simple), smoothing (strong), LSTM}
+\end{axis}
+\end{tikzpicture}
+\caption{Mean cosine per target decade. Smoothing beats copying by $+0.06$ in every test decade. The
+LSTM trails copying throughout.}
+\label{fig:decades}
+\end{minipage}
+\end{figure}
+
+\textbf{Discussion.} Exponential smoothing beats the simple baseline on every metric and in every test
+decade: test cosine 0.653 vs.\ 0.593 (Figure~\ref{fig:decades}). This matches the gains on dev and the
+training decades, which supports the noise explanation: averaging several noisy snapshots locates a
+word's meaning better than the latest one alone.
+
+The faithfully adapted LSTM does \emph{not} beat copying, for two reasons. First, its
+encoder compresses the 300-dimensional history through a 32-unit layer. That bottleneck suits the
+anomaly-detection goal of \citet{tsakalidis2020}, but it makes reproducing a specific word's position
+hard. Second, MSE training rewards shrinking uncertain forecasts toward the origin. Its dev cosine was
+also still rising at 50 epochs, the paper's maximum.
+
+The Spearman correlation of 0.93 should be read with care. Words whose embeddings fluctuate from decade
+to decade show large measured change in every decade, so much of this ranking ability likely reflects
+stable per-word noise, such as frequency effects~\citep{dubossarsky2017}, rather than anticipating new
+meanings. For the extensions we plan to analyze errors by frequency band. We will also try models that
+predict a correction to the smoothed forecast, e.g.\ a residual LSTM or added frequency features. Each
+extension has to beat exponential smoothing, not just the copy baseline.
+
+{\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem[Brown(1956)]{brown1956} R.~G. Brown. 1956. \emph{Exponential Smoothing for Predicting Demand}. Arthur D. Little Inc.
+\bibitem[Dubossarsky et~al.(2017)]{dubossarsky2017} H.~Dubossarsky, E.~Grossman, and D.~Weinshall. 2017. Outta control: Laws of semantic change and inherent biases in word representation models. In \emph{EMNLP}.
+\bibitem[Hamilton et~al.(2016)]{hamilton2016} W.~L. Hamilton, J.~Leskovec, and D.~Jurafsky. 2016. Diachronic word embeddings reveal statistical laws of semantic change. In \emph{ACL}.
+\bibitem[Hyndman and Athanasopoulos(2021)]{hyndman2021} R.~J. Hyndman and G.~Athanasopoulos. 2021. \emph{Forecasting: Principles and Practice}, 3rd ed., ch.~8. OTexts.
+\bibitem[Schlechtweg et~al.(2020)]{schlechtweg2020} D.~Schlechtweg, B.~McGillivray, S.~Hengchen, H.~Dubossarsky, and N.~Tahmasebi. 2020. SemEval-2020 Task 1: Unsupervised lexical semantic change detection. In \emph{SemEval}.
+\bibitem[Tsakalidis and Liakata(2020)]{tsakalidis2020} A.~Tsakalidis and M.~Liakata. 2020. Sequential modelling of the evolution of word representations for semantic change detection. In \emph{EMNLP}.
+\end{thebibliography}}
+
+\end{document}
