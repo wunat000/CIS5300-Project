@@ -1,0 +1,25 @@
+exponential smoothing (M2 strong baseline)   dev 0.6874 | check 0.6948
+holt alpha=0.3 beta=0.05                     dev 0.6790 | check 0.6865
+holt alpha=0.3 beta=0.2                      dev 0.6643 | check 0.6675
+volatility-adaptive alpha                    dev 0.6891 | check 0.6968
+  WordNet-category alpha (fit on dev split, then check split):
+    alpha per group: function (134)=0.35, 1 sense (2080)=0.30, 2-4 senses (5405)=0.35, 5+ senses (4679)=0.40, not in WordNet (301)=0.30
+    alpha per group: function (134)=0.35, 1 sense (2080)=0.35, 2-4 senses (5405)=0.35, 5+ senses (4679)=0.40, not in WordNet (301)=0.30
+WordNet-category alpha                       dev 0.6878 | check 0.6955
+ridge [smoothed, last] lam=1                 dev 0.6993 | check 0.6998
+ridge [smoothed, last] lam=10                dev 0.6997 | check 0.7015
+ridge [smoothed, last] lam=100               dev 0.6968 | check 0.6994
+multiscale ridge alphas=(0.1, 0.3, 0.7)      dev 0.7004 | check 0.7014
+ridge [smoothed, last, neighbours k=5]       dev 0.7016 | check 0.7027
+ridge [smoothed, last, neighbours k=10]      dev 0.7020 | check 0.7031
+ridge [smoothed, last, neighbours k=25]      dev 0.7023 | check 0.7034
+ridge [smoothed, last, neighbours k=50]      dev 0.7024 | check 0.7035
+ridge [smoothed, last] + MLP residual        dev 0.7004 | check 0.7015
+
+Paired per-word gain over exponential smoothing, neighbours k=25:
+  dev   target 1960: gain +0.0149  95% CI [+0.0147, +0.0151]  words improved 88%
+  check target 1910: gain +0.0149  95% CI [+0.0147, +0.0151]  words improved 89%
+  check target 1920: gain +0.0117  95% CI [+0.0115, +0.0120]  words improved 81%
+  check target 1930: gain +0.0075  95% CI [+0.0072, +0.0078]  words improved 68%
+  check target 1940: gain +0.0057  95% CI [+0.0055, +0.0060]  words improved 61%
+  check target 1950: gain +0.0031  95% CI [+0.0028, +0.0034]  words improved 54%

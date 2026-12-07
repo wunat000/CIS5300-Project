@@ -1,0 +1,10 @@
+Using k=0, lam=10.0
+Wrote 12,599 predictions to output/ablation_no_neighbors/extension_dev.npz
+Wrote 37,797 predictions to output/ablation_no_neighbors/extension_test.npz
+Wrote 37,797 predictions to output/ablation_no_neighbors/extension_frozen_test.npz
+
+Gain over exponential smoothing (rolling model), paired by word:
+  1970: +0.0134  95% CI [+0.0132, +0.0136]  words improved 88%
+  1980: +0.0148  95% CI [+0.0146, +0.0151]  words improved 89%
+  1990: +0.0146  95% CI [+0.0144, +0.0149]  words improved 88%
+Wrote configuration to output/ablation_no_neighbors/extension_config.json

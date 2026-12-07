@@ -1,0 +1,118 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage[numbers,sort]{natbib}
+\pgfplotsset{compat=1.17}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{center}
+\vspace*{-1.5em}
+{\LARGE Forecasting Word Embeddings Through Time}\\[3pt]
+{\large CIS 5300 Term Project, Milestone 3: Learned Correction with Semantic Neighbors}\\[4pt]
+{\normalsize [Daniel DaSilva, Michael Pignatelli, Nathan Wu, Joseph Wu]}
+\end{center}
+\vspace{-0.4em}
+
+\textbf{Approach.} Our Milestone~2 strong baseline forecasts a word's next HistWords embedding by exponential
+smoothing, $\hat{\mathbf{v}}_{w,t} \propto \mathbf{s}_{w,t-1}$ with
+$\mathbf{s}_{w,t} = \alpha\mathbf{v}_{w,t} + (1-\alpha)\mathbf{s}_{w,t-1}$ and $\alpha = 0.3$. It has two
+limitations. Every word and every dimension get the same fixed weights, and each word is forecast in
+isolation. Our extension keeps smoothing as an input but learns how to correct it, and adds information
+from the word's semantic neighborhood:
+\begin{equation}
+\hat{\mathbf{v}}_{w,t} = \frac{\mathbf{x}_{w,t} W}{\lVert \mathbf{x}_{w,t} W \rVert},\qquad
+\mathbf{x}_{w,t} = \big[\,\mathbf{s}_{w,t-1};\ \mathbf{v}_{w,t-1};\ \mathbf{n}_{w,t-1}\,\big] \in \mathbb{R}^{900},\qquad
+\mathbf{n}_{w,t-1} = \frac{1}{k}\sum_{u \in \mathcal{N}_k(w)} \frac{\mathbf{s}_{u,t-1}}{\lVert\mathbf{s}_{u,t-1}\rVert}.
+\end{equation}
+Here $\mathcal{N}_k(w)$ is the set of $k$ words whose smoothed states are most cosine-similar to $w$'s at
+decade $t-1$. $W \in \mathbb{R}^{900\times300}$ is a single matrix shared by all words, fit by ridge
+regression~\citep{hoerl1970} on every (word, decade) pair in the fitting decades. The linear map can
+re-weight the smoothed and latest embeddings, down-weight noisy dimensions, and learn systematic drift
+common to all words. The neighbor mean adds a less noisy estimate of the word's region of meaning space. Our
+hypothesis is that words with related meanings tend to move together. All inputs come from
+decades before $t$, and forecasts are rescaled to unit length like the gold vectors.
+
+\textbf{Setup.} We use the Milestone~2 data, splits and scorer (12,599 words; train targets 1810--1950,
+dev 1960, test 1970--1990). We choose $k \in \{0, 5, 10, 25, 50\}$ and $\lambda \in \{1, 10, 100\}$ by
+dev cosine, fitting $W$ on train targets; this gives $k=50$, $\lambda=10$. An exploration on dev and the
+training decades showed that a fitted map goes stale: fit on targets up to 1900, its gain over smoothing
+falls from $+0.015$ one decade ahead to $+0.003$ five decades ahead. So for test we \emph{refit} $W$ on all
+targets before each test decade (1970 from $\le$1960, 1980 from $\le$1970, 1990 from $\le$1980), keeping
+$k$ and $\lambda$ fixed. We also report a frozen variant, fit once on targets $\le$1960, and an ablation
+without neighbors ($k=0$).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+System & Dev cos $\uparrow$ & Test cos $\uparrow$ & Test MSE $\downarrow$ & Test Spearman $\uparrow$ & Gain \\
+\midrule
+Copy previous decade (M2 simple)           & 0.6195 & 0.5929 & 2.714 & undef. & $-0.060$ \\
+Exponential smoothing (M2 strong)          & 0.6874 & 0.6532 & 2.312 & \textbf{0.930} & -- \\
+Linear map, no neighbors ($k=0$), rolling  & 0.6994 & 0.6674 & 2.217 & 0.916 & $+0.014$ \\
+Linear map + neighbors, frozen at 1960     & 0.7022 & 0.6677 & 2.215 & 0.901 & $+0.015$ \\
+\textbf{Linear map + neighbors, rolling}   & \textbf{0.7022} & \textbf{0.6706} & \textbf{2.196} & 0.915 & $\mathbf{+0.017}$ \\
+\bottomrule
+\end{tabular}
+\caption{Results. MSE is $\times10^{-3}$. Gain is test cosine minus that of exponential smoothing. Dev cosine is the same for the
+frozen and rolling variants, because both fit $W$ on targets $\le$1950 for the dev forecast.}
+\label{tab:m3}
+\end{table}
+\vspace{-0.8em}
+
+\begin{minipage}[t]{0.42\linewidth}
+\vspace{0pt}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=3.7cm, ybar, bar width=6pt, ylabel={test cosine},
+  symbolic x coords={1970,1980,1990}, xtick=data, ymin=0.57, ymax=0.70,
+  legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=3},
+  tick label style={font=\scriptsize}, label style={font=\small}, ymajorgrids, grid style={gray!25}]
+\addplot[fill=gray!50] coordinates {(1970,0.6068) (1980,0.5903) (1990,0.5817)};
+\addplot[fill=blue!60] coordinates {(1970,0.6679) (1980,0.6490) (1990,0.6425)};
+\addplot[fill=green!55!black] coordinates {(1970,0.6843) (1980,0.6669) (1990,0.6606)};
+\legend{copy, smoothing, extension}
+\end{axis}
+\end{tikzpicture}
+\captionof{figure}{Test cosine per decade; extension is the rolling model.}
+\label{fig:m3}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}
+\vspace{0pt}
+\textbf{Did it work? Yes.} The extension raises test cosine from 0.653 to 0.671 ($+0.017$) and lowers
+MSE from $2.31$ to $2.20\times10^{-3}$, with all forecasts at unit length so MSE is not inflated by
+shrinkage. A paired bootstrap over words gives 95\% confidence intervals of
+$[+0.0161, +0.0166]$, $[+0.0176, +0.0181]$ and $[+0.0177, +0.0183]$ for 1970, 1980 and 1990. The improvement holds
+in every test decade, for 91\% of words. The ablation splits the gain: the linear map gives $+0.014$,
+neighbors add $+0.003$, and refitting before each decade adds $+0.003$ over the frozen map.
+\end{minipage}
+
+\vspace{0.3em}
+\textbf{What did not help} (dev exploration, \texttt{explore\_extensions.py}). Holt's trend smoothing hurt
+(dev $\le$0.679), because extrapolating noisy drift amplifies it. A separate $\alpha$ per WordNet category
+(function word; 1, 2--4 or 5+ senses; not in WordNet) barely helped (dev 0.6878 vs.\ 0.6874), though 5+ sense
+words preferred a larger $\alpha$ (0.40 vs.\ 0.30--0.35), in the direction of the law of
+innovation~\citep{hamilton2016}. An MLP correction added nothing beyond the linear map (0.7004 vs.\ 0.6997).
+
+\textbf{Limitations.} The extension ranks words by amount of change slightly worse than smoothing (Spearman
+0.915 vs.\ 0.930): it is fit to predict \emph{where} an embedding goes, not \emph{how far} it moves. The
+moderate absolute gains fit the view that much decade-to-decade movement is unpredictable sampling
+noise~\citep{dubossarsky2017}. Next: error analysis by word frequency.
+
+{\footnotesize
+\renewcommand{\refname}{\normalsize References}
+\vspace{-1.2em}
+\begin{thebibliography}{9}\setlength{\itemsep}{-1pt}
+\bibitem[Dubossarsky et~al.(2017)]{dubossarsky2017} H.~Dubossarsky, E.~Grossman, and D.~Weinshall. 2017. Outta control: Laws of semantic change and inherent biases in word representation models. In \emph{EMNLP}.
+\bibitem[Hamilton et~al.(2016)]{hamilton2016} W.~L. Hamilton, J.~Leskovec, and D.~Jurafsky. 2016. Diachronic word embeddings reveal statistical laws of semantic change. In \emph{ACL}.
+\bibitem[Hoerl and Kennard(1970)]{hoerl1970} A.~E. Hoerl and R.~W. Kennard. 1970. Ridge regression: Biased estimation for nonorthogonal problems. \emph{Technometrics}, 12(1):55--67.
+\end{thebibliography}}
+
+\end{document}

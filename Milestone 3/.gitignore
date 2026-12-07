@@ -1,0 +1,5 @@
+# Prediction arrays are 15-45 MB each; regenerate with extension.py
+output/**/*.npz
+
+__pycache__/
+.DS_Store

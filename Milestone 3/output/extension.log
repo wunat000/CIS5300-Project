@@ -1,0 +1,25 @@
+k=0   lam=1      dev cos 0.6990
+k=0   lam=10     dev cos 0.6994
+k=0   lam=100    dev cos 0.6967
+k=5   lam=1      dev cos 0.7007
+k=5   lam=10     dev cos 0.7013
+k=5   lam=100    dev cos 0.6996
+k=10  lam=1      dev cos 0.7011
+k=10  lam=10     dev cos 0.7018
+k=10  lam=100    dev cos 0.6998
+k=25  lam=1      dev cos 0.7015
+k=25  lam=10     dev cos 0.7021
+k=25  lam=100    dev cos 0.6997
+k=50  lam=1      dev cos 0.7017
+k=50  lam=10     dev cos 0.7022
+k=50  lam=100    dev cos 0.6994
+Using k=50, lam=10.0
+Wrote 12,599 predictions to output/extension_dev.npz
+Wrote 37,797 predictions to output/extension_test.npz
+Wrote 37,797 predictions to output/extension_frozen_test.npz
+
+Gain over exponential smoothing (rolling model), paired by word:
+  1970: +0.0163  95% CI [+0.0161, +0.0166]  words improved 91%
+  1980: +0.0179  95% CI [+0.0176, +0.0181]  words improved 91%
+  1990: +0.0180  95% CI [+0.0177, +0.0183]  words improved 91%
+Wrote configuration to output/extension_config.json
